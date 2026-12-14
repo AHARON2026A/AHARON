@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>מעקב גיבויים ללקוחות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Inter+Tight:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f7f3f9;--line:#e6dcec;--ink:#1a0f1f;--dim:#6b5a78;--rose:#d6335a;--late:#d6335a;--soon:#a85f00;--ok:#13806f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,"Inter Tight",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+header{padding:28px 16px 8px;max-width:1240px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font:300 clamp(32px,6vw,52px)/1.05 "Inter Tight",Heebo,sans-serif;margin:0 0 6px}
+.sub{color:var(--dim);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 4px}
+.stat{border-top:2px solid var(--line);padding-top:8px}
+.stat b{display:block;font:300 clamp(30px,5vw,46px)/1 "Inter Tight",Heebo,sans-serif}
+.stat span{color:var(--dim);font-size:14px}
+.stat.late{border-color:var(--late)}.stat.late b{color:var(--late)}.stat.soon b{color:var(--soon)}.stat.ok b{color:var(--ok)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1240px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab,.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.tab[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.main{background:var(--rose);color:#fff;border-color:var(--rose);font-weight:700}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--dim)}
+.btn.danger{border-color:var(--late);color:var(--late)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#q{flex:1 1 200px;min-height:44px;font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:0 16px}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+#note{color:var(--soon);margin:0 0 12px;font-size:14px}
+#note:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--panel);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.card.is-late{border-color:var(--late);box-shadow:inset 0 0 0 1px var(--late)}
+.card h2{margin:0;font-size:21px;font-weight:500;line-height:1.2}
+.card .pc{color:var(--dim);font-size:15px}
+.card .memo{color:var(--dim);font-size:14px;margin:0}
+.row{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.row .k{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .when{color:var(--dim);font-size:14px;grid-column:1}
+.row .what{font-size:14px;grid-column:1;overflow-wrap:anywhere}
+.row .btn{grid-row:1/span 3;grid-column:2;padding:0 14px;font-size:15px}
+.chip{font-size:13px;font-weight:500;padding:2px 10px;border-radius:12px;background:var(--line);color:var(--dim)}
+.chip.late{background:var(--late);color:#fff}.chip.soon{background:#ffe7c2;color:#6b3c00}.chip.ok{background:transparent;color:var(--ok);border:1px solid var(--ok)}
+.foot{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+.foot .btn{min-height:40px;font-size:14px}
+.empty{text-align:center;padding:60px 16px;border:1px dashed var(--line);border-radius:14px}
+.empty p{color:var(--dim)}
+.modal{position:fixed;inset:0;background:rgb(26 15 31/.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgb(26 15 31/.2)}
+.sheet h3{margin:0 0 14px;font-size:22px;font-weight:500}
+label{display:block;margin:0 0 12px;font-size:14px;color:var(--dim)}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)}
+label.inline{display:flex;gap:8px;align-items:center}label.inline input{width:auto;min-height:auto;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hint{font-size:13px;color:var(--dim);margin:-6px 0 12px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.hist li small{color:var(--dim);display:block}
+.err{color:var(--late);font-size:14px;min-height:1em}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--panel)}
+.gate form{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:28px;width:min(440px,100%)}
+.gate h1{font-size:36px}
+.gate ol{padding-inline-start:20px;font-size:14px;color:var(--dim)}
+.gate code{background:var(--panel);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="login" hidden><form id="fLogin">
+  <h1>מעקב גיבויים</h1>
+  <p class="sub" style="margin-bottom:18px">הזן סיסמה כדי להיכנס</p>
+  <label>סיסמה<input id="pw" type="password" autocomplete="current-password" required></label>
+  <label class="inline"><input type="checkbox" id="remember" checked> לזכור אותי במכשיר הזה</label>
+  <p class="err" id="loginErr"></p>
+  <button class="btn main" type="submit" id="loginBtn" style="width:100%">כניסה</button>
+</form></div>
+
+<div class="gate" id="setup" hidden><form id="fSetup">
+  <h1>הגדרה ראשונית</h1>
+  <p class="sub">פעם אחת בלבד. הטוקן מוצפן עם הסיסמה ונשמר במאגר, כך שבכל מחשב תצטרך רק את הסיסמה.</p>
+  <ol>
+    <li>ב-GitHub: Settings › Developer settings › Fine-grained tokens › Generate new token</li>
+    <li>Repository access: <b>Only select repositories</b> ובחר את המאגר הזה</li>
+    <li>Permissions › Contents: <b>Read and write</b></li>
+    <li>העתק את הטוקן (מתחיל ב-<code>github_pat_</code>) והדבק כאן</li>
+  </ol>
+  <div class="two">
+    <label>משתמש GitHub<input id="suOwner" required autocomplete="off"></label>
+    <label>שם המאגר<input id="suRepo" required autocomplete="off"></label>
+  </div>
+  <label>טוקן<input id="suToken" type="password" required autocomplete="off"></label>
+  <label>סיסמת כניסה לאתר<input id="suPw" required autocomplete="new-password"></label>
+  <p class="err" id="suErr"></p>
+  <button class="btn main" type="submit" id="suBtn" style="width:100%">שמירה והתחלה</button>
+</form></div>
+
+<div id="app" hidden>
+<header>
+  <div class="top">
+    <div><h1>מעקב גיבויים ללקוחות</h1><p class="sub" id="headline">טוען…</p></div>
+    <button class="btn ghost" id="logout">יציאה</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sAll">–</b><span>מחשבים</span></div>
+    <div class="stat late"><b id="sLate">–</b><span>באיחור</span></div>
+    <div class="stat soon"><b id="sSoon">–</b><span>מתקרבים למועד</span></div>
+    <div class="stat ok"><b id="sOk">–</b><span>תקינים</span></div>
+  </div>
+</header>
+<div class="bar"><div>
+  <div class="tabs" role="group" aria-label="סינון">
+    <button class="tab" data-f="all" aria-pressed="true">הכל</button>
+    <button class="tab" data-f="late" aria-pressed="false">דורש גיבוי</button>
+    <button class="tab" data-f="cloud" aria-pressed="false">גיבוי בענן</button>
+    <button class="tab" data-f="local" aria-pressed="false">גיבוי מקומי</button>
+  </div>
+  <input id="q" type="search" placeholder="חיפוש לקוח או מחשב">
+  <button class="btn" id="expBtn">ייצוא</button>
+  <button class="btn main" id="addBtn">+ מחשב חדש</button>
+</div></div>
+<main>
+  <p id="note"></p>
+  <div id="list" class="grid"></div>
+</main>
+</div>
+
+<div class="modal" id="mPc" role="dialog" aria-modal="true" aria-labelledby="mPcT"><form class="sheet" id="fPc">
+  <h3 id="mPcT">מחשב חדש</h3>
+  <label>שם הלקוח<input id="pcClient" required maxlength="80"></label>
+  <label>שם / תיאור המחשב<input id="pcName" maxlength="80" placeholder="לדוגמה: מחשב משרד ראשי"></label>
+  <div class="two">
+    <label>גיבוי בענן כל (ימים)<input id="pcCloud" type="number" min="0" max="365" inputmode="numeric"></label>
+    <label>גיבוי מקומי כל (ימים)<input id="pcLocal" type="number" min="0" max="365" inputmode="numeric"></label>
+  </div>
+  <p class="hint">0 = לא מגבים את הסוג הזה במחשב הזה</p>
+  <label>הערות<textarea id="pcMemo" rows="2" maxlength="500"></textarea></label>
+  <p class="err" id="pcErr"></p>
+  <div class="acts">
+    <button class="btn main" type="submit">שמירה</button>
+    <button class="btn" type="button" data-close>ביטול</button>
+    <button class="btn danger" type="button" id="pcDel" hidden>מחיקת מחשב</button>
+  </div>
+</form></div>
+
+<div class="modal" id="mBk" role="dialog" aria-modal="true" aria-labelledby="mBkT"><form class="sheet" id="fBk">
+  <h3 id="mBkT">רישום גיבוי</h3>
+  <div class="tabs" role="group" aria-label="סוג גיבוי" style="margin-bottom:14px">
+    <button class="tab" type="button" data-t="cloud" aria-pressed="true">ענן</button>
+    <button class="tab" type="button" data-t="local" aria-pressed="false">מקומי</button>
+  </div>
+  <label>תאריך הגיבוי<input id="bkDate" type="date" required></label>
+  <label>מה גובה<textarea id="bkWhat" rows="2" maxlength="300" placeholder="לדוגמה: מסמכים, שולחן עבודה, Outlook"></textarea></label>
+  <label>הערה (לא חובה)<input id="bkNote" maxlength="200"></label>
+  <p class="err" id="bkErr"></p>
+  <div class="acts">
+    <button class="btn main" type="submit">שמירת גיבוי</button>
+    <button class="btn" type="button" data-close>ביטול</button>
+  </div>
+</form></div>
+
+<div class="modal" id="mH" role="dialog" aria-modal="true" aria-labelledby="mHT"><div class="sheet">
+  <h3 id="mHT">היסטוריה</h3>
+  <div class="tabs" role="group" aria-label="סוג" style="margin-bottom:10px">
+    <button class="tab" type="button" data-h="cloud" aria-pressed="true">ענן</button>
+    <button class="tab" type="button" data-h="local" aria-pressed="false">מקומי</button>
+  </div>
+  <ul class="hist" id="hList"></ul>
+  <div class="acts"><button class="btn" type="button" data-close>סגירה</button></div>
+</div></div>
+
+<div class="modal" id="mExp" role="dialog" aria-modal="true" aria-labelledby="mExpT"><div class="sheet">
+  <h3 id="mExpT">ייצוא וייבוא</h3>
+  <p class="hint" style="margin:0 0 10px">ייצוא: הורדת קובץ CSV לאקסל, או העתקת כל הנתונים. ייבוא: הדבקת נתונים שהועתקו קודם (מחליף את הרשימה).</p>
+  <div class="acts" style="margin-bottom:12px">
+    <button class="btn main" type="button" id="csvBtn">הורדת CSV</button>
+    <button class="btn" type="button" id="copyBtn">העתקת הנתונים</button>
+  </div>
+  <label>ייבוא נתונים<textarea id="impTxt" rows="4" dir="ltr"></textarea></label>
+  <p class="err" id="expErr"></p>
+  <div class="acts">
+    <button class="btn danger" type="button" id="impBtn">ייבוא</button>
+    <button class="btn" type="button" data-close>סגירה</button>
+  </div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const ago=s=>Math.round((parse(today())-parse(s))/864e5);
+const fmt=s=>{const d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- crypto + GitHub storage ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+async function keyFrom(pw,salt,iter){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(text,pw){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=400000;
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pw,salt,iter),enc.encode(text)));
+  return {salt:b64(salt),iv:b64(iv),iter,ct:b64(ct)};
+}
+async function unseal(box,pw){
+  const k=await keyFrom(pw,unb64(box.salt),box.iter);
+  return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},k,unb64(box.ct)));
+}
+const guess=()=>{const h=location.hostname,p=location.pathname.split('/').filter(Boolean);return h.endsWith('.github.io')?{owner:h.split('.')[0],repo:p[0]&&!p[0].includes('.')?p[0]:h}:{owner:'',repo:''}};
+
+let G=null; // {owner,repo,token}
+async function gh(path,opt={}){
+  const r=await fetch(`https://api.github.com/repos/${G.owner}/${G.repo}/${path}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+  return r;
+}
+async function readFile(name){
+  const r=await gh('contents/'+name+'?t='+Date.now());
+  if(r.status===404) return {sha:null,text:null};
+  if(!r.ok) throw new Error('read '+r.status);
+  const j=await r.json();return {sha:j.sha,text:dec.decode(unb64(j.content))};
+}
+async function writeFile(name,text,sha,msg){
+  const r=await gh('contents/'+name,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64(enc.encode(text)),...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422) {const e=new Error('conflict');e.conflict=true;throw e}
+  if(!r.ok) throw new Error('write '+r.status);
+  return (await r.json()).content.sha;
+}
+
+/* ---------- state ---------- */
+let pcs=[],sha=null,filter='all',query='',loaded=false,busy=false;
+const serialize=()=>JSON.stringify({version:1,updated:new Date().toISOString(),computers:pcs},null,1);
+async function load(){
+  const f=await readFile('data.json');
+  sha=f.sha;
+  let d={};try{d=f.text?JSON.parse(f.text):{}}catch(e){}
+  pcs=Array.isArray(d.computers)?d.computers:[];
+  loaded=true;render();
+}
+// apply a change, save; on conflict reload latest and re-apply once
+async function save(change,msg){
+  if(busy) throw new Error('busy');busy=true;
+  try{
+    for(let i=0;i<3;i++){
+      const before=JSON.stringify(pcs);
+      change(pcs);
+      try{sha=await writeFile('data.json',serialize(),sha,msg);render();return}
+      catch(e){pcs=JSON.parse(before);if(!e.conflict||i===2)throw e;await load()}
+    }
+  }finally{busy=false}
+}
+
+/* ---------- status ---------- */
+function st(c,t){
+  const every=Number(c[t+'Days'])||0, last=c[t]&&c[t].last;
+  if(!every) return {k:'off',label:'לא מגבים'};
+  if(!okDate(last)) return {k:'late',label:'אין גיבוי רשום'};
+  const left=every-ago(last);
+  if(left<0) return {k:'late',label:'באיחור '+(-left)+' ימים'};
+  if(left<=Math.max(1,Math.round(every*.2))) return {k:'soon',label:left===0?'היום':'בעוד '+left+' ימים'};
+  return {k:'ok',label:'תקין'};
+}
+const worst=c=>{const a=[st(c,'cloud').k,st(c,'local').k];return a.includes('late')?'late':a.includes('soon')?'soon':a.includes('ok')?'ok':'off'};
+const rank={late:0,soon:1,ok:2,off:3};
+
+/* ---------- render ---------- */
+function row(c,t){
+  const s=st(c,t),x=c[t]||{};
+  if(s.k==='off'&&filter!==t) return '';
+  const every=Number(c[t+'Days'])||0,d=okDate(x.last)?ago(x.last):null;
+  const when=[d===null?'':d<=0?'היום':d===1?'אתמול':'לפני '+d+' ימים',d===null?'':fmt(x.last),every?'כל '+every+' ימים':''].filter(Boolean).join(' · ');
+  return `<div class="row"><div class="k">${t==='cloud'?'גיבוי בענן':'גיבוי מקומי'} <span class="chip ${s.k}">${esc(s.label)}</span></div>
+  <div class="when">${esc(when)}</div>${x.what?`<div class="what">${esc(x.what)}</div>`:''}
+  <button class="btn" data-act="bk" data-id="${esc(c.id)}" data-t="${t}">גיבוי בוצע</button></div>`;
+}
+function render(){
+  const all=pcs.length,w=pcs.map(worst);
+  const n=k=>w.filter(x=>x===k).length,late=n('late'),soon=n('soon');
+  $('#sAll').textContent=loaded?all:'–';$('#sLate').textContent=loaded?late:'–';$('#sSoon').textContent=loaded?soon:'–';$('#sOk').textContent=loaded?n('ok'):'–';
+  if(loaded)$('#headline').textContent=!all?'עוד לא הוספת מחשבים':late?late+' מחשבים צריכים גיבוי עכשיו':soon?'הכל מגובה · '+soon+' מתקרבים למועד':'כל המחשבים מגובים בזמן';
+  const qq=query.trim().toLowerCase();
+  let rows=pcs.filter(c=>!qq||(c.client+' '+(c.name||'')+' '+(c.memo||'')).toLowerCase().includes(qq));
+  if(filter==='late')rows=rows.filter(c=>['late','soon'].includes(worst(c)));
+  if(filter==='cloud'||filter==='local')rows=rows.filter(c=>Number(c[filter+'Days'])>0);
+  const key=c=>filter==='cloud'||filter==='local'?rank[st(c,filter).k]:rank[worst(c)];
+  rows.sort((a,b)=>key(a)-key(b)||String(a.client).localeCompare(String(b.client),'he'));
+  const L=$('#list');
+  if(!loaded){L.innerHTML='';return}
+  if(!all){L.innerHTML='<div class="empty" style="grid-column:1/-1"><h2>מתחילים</h2><p>הוסף את מחשב הלקוח הראשון, קבע כל כמה ימים הוא צריך גיבוי בענן ובמקומי, ומשם המעקב רץ לבד.</p><button class="btn main" data-act="add">+ מחשב חדש</button></div>';return}
+  if(!rows.length){L.innerHTML='<div class="empty" style="grid-column:1/-1"><p>אין מחשבים שמתאימים לסינון</p></div>';return}
+  L.innerHTML=rows.map(c=>{
+    const ts=filter==='cloud'?['cloud']:filter==='local'?['local']:['cloud','local'];
+    return `<article class="card ${worst(c)==='late'?'is-late':''}"><div><h2>${esc(c.client)}</h2>${c.name?`<div class="pc">${esc(c.name)}</div>`:''}</div>
+    ${c.memo?`<p class="memo">${esc(c.memo)}</p>`:''}${ts.map(t=>row(c,t)).join('')}
+    <div class="foot"><button class="btn ghost" data-act="hist" data-id="${esc(c.id)}">היסטוריה</button><button class="btn ghost" data-act="edit" data-id="${esc(c.id)}">עריכה</button></div></article>`}).join('');
+}
+
+/* ---------- modals ---------- */
+const open=m=>{$(m).classList.add('open');const f=$(m).querySelector('input,textarea,button');f&&f.focus()};
+const close=()=>document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))close()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const failMsg=e=>e&&e.message==='busy'?'שמירה קודמת עדיין רצה, נסה שוב':'השמירה נכשלה. בדוק חיבור לאינטרנט ונסה שוב';
+async function withBtn(form,fn){const b=form.querySelector('[type=submit]');b.disabled=true;try{await fn()}finally{b.disabled=false}}
+
+let editId=null,delArm=false;
+function openPc(c){
+  editId=c?c.id:null;delArm=false;
+  $('#mPcT').textContent=c?'עריכת מחשב':'מחשב חדש';
+  $('#pcClient').value=c?c.client:'';$('#pcName').value=c?c.name||'':'';
+  $('#pcCloud').value=c?(c.cloudDays??0):7;$('#pcLocal').value=c?(c.localDays??0):30;
+  $('#pcMemo').value=c?c.memo||'':'';$('#pcErr').textContent='';
+  $('#pcDel').hidden=!c;$('#pcDel').textContent='מחיקת מחשב';
+  open('#mPc');
+}
+const days=v=>Math.max(0,Math.min(365,Math.round(Number(v)||0)));
+$('#fPc').addEventListener('submit',e=>{e.preventDefault();withBtn(e.target,async()=>{
+  const data={client:$('#pcClient').value.trim(),name:$('#pcName').value.trim(),cloudDays:days($('#pcCloud').value),localDays:days($('#pcLocal').value),memo:$('#pcMemo').value.trim()};
+  if(!data.client){$('#pcErr').textContent='צריך שם לקוח';return}
+  const id=editId;
+  try{
+    if(id) await save(l=>{const c=l.find(p=>p.id===id);if(c)Object.assign(c,data)},'עדכון מחשב: '+data.client);
+    else{const nid=uid();await save(l=>{l.push({id:nid,...data,cloud:{},local:{},log:[],created:today()})},'מחשב חדש: '+data.client)}
+    close();
+  }catch(err){$('#pcErr').textContent=failMsg(err)}
+})});
+$('#pcDel').addEventListener('click',async()=>{
+  if(!delArm){delArm=true;$('#pcDel').textContent='ללחוץ שוב למחיקה סופית';return}
+  const id=editId;
+  try{await save(l=>{const i=l.findIndex(p=>p.id===id);if(i>=0)l.splice(i,1)},'מחיקת מחשב');close()}catch(e){$('#pcErr').textContent=failMsg(e)}
+});
+
+let bkId=null,bkT='cloud';
+function setBkT(t){bkT=t;document.querySelectorAll('#mBk [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const c=pcs.find(p=>p.id===bkId);$('#bkWhat').value=(c&&c[t]&&c[t].what)||''}
+function openBk(id,t){
+  bkId=id;const c=pcs.find(p=>p.id===id);if(!c)return;
+  $('#mBkT').textContent='רישום גיבוי · '+c.client;
+  $('#bkDate').value=today();$('#bkDate').max=today();$('#bkNote').value='';$('#bkErr').textContent='';
+  setBkT(t);open('#mBk');
+}
+document.querySelectorAll('#mBk .tab').forEach(b=>b.addEventListener('click',()=>setBkT(b.dataset.t)));
+$('#fBk').addEventListener('submit',e=>{e.preventDefault();withBtn(e.target,async()=>{
+  const d=$('#bkDate').value;if(!okDate(d)){$('#bkErr').textContent='תאריך לא תקין';return}
+  const what=$('#bkWhat').value.trim(),note=$('#bkNote').value.trim(),id=bkId,t=bkT;
+  try{
+    await save(l=>{const c=l.find(p=>p.id===id);if(!c)return;
+      c.log=[{t,d,what,note,at:new Date().toISOString()},...(Array.isArray(c.log)?c.log:[])].slice(0,100);
+      const prev=c[t]||{};if(!okDate(prev.last)||d>=prev.last)c[t]={last:d,what};
+    },'גיבוי '+(t==='cloud'?'ענן':'מקומי'));
+    close();
+  }catch(err){$('#bkErr').textContent=failMsg(err)}
+})});
+
+let hId=null;
+function showH(t){
+  document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===t));
+  const c=pcs.find(p=>p.id===hId);const items=(c&&Array.isArray(c.log)?c.log:[]).filter(x=>x.t===t).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  $('#hList').innerHTML=items.length?items.map(x=>`<li>${okDate(x.d)?fmt(x.d):''}${x.what?' · '+esc(x.what):''}${x.note?`<small>${esc(x.note)}</small>`:''}</li>`).join(''):'<li>אין עדיין גיבויים רשומים</li>';
+}
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>showH(b.dataset.h)));
+
+/* export / import */
+const csvCell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+$('#csvBtn').addEventListener('click',()=>{
+  const head=['לקוח','מחשב','ענן כל (ימים)','גיבוי ענן אחרון','מה בענן','מצב ענן','מקומי כל (ימים)','גיבוי מקומי אחרון','מה במקומי','מצב מקומי','הערות'];
+  const lines=pcs.map(c=>[c.client,c.name,c.cloudDays,c.cloud&&c.cloud.last?fmt(c.cloud.last):'',c.cloud&&c.cloud.what,st(c,'cloud').label,c.localDays,c.local&&c.local.last?fmt(c.local.last):'',c.local&&c.local.what,st(c,'local').label,c.memo].map(csvCell).join(','));
+  const blob=new Blob(['﻿'+[head.map(csvCell).join(','),...lines].join('\r\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backups-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+});
+$('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(serialize());$('#expErr').textContent='הועתק'}catch(e){$('#impTxt').value=serialize();$('#expErr').textContent='לא הצלחתי להעתיק, הנתונים בתיבה למטה'}});
+$('#impBtn').addEventListener('click',async()=>{
+  let d;try{d=JSON.parse($('#impTxt').value)}catch(e){$('#expErr').textContent='הטקסט לא תקין';return}
+  const list=Array.isArray(d)?d:d.computers;if(!Array.isArray(list)){$('#expErr').textContent='לא נמצאה רשימת מחשבים';return}
+  const clean=list.filter(c=>c&&c.client).map(c=>({...c,id:String(c.id||uid())}));
+  try{await save(l=>{l.splice(0,l.length,...clean)},'ייבוא נתונים');$('#expErr').textContent='יובאו '+clean.length+' מחשבים'}catch(e){$('#expErr').textContent=failMsg(e)}
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const id=b.dataset.id,c=pcs.find(p=>p.id===id);
+  if(b.dataset.act==='add')openPc(null);
+  if(b.dataset.act==='edit'&&c)openPc(c);
+  if(b.dataset.act==='bk')openBk(id,b.dataset.t);
+  if(b.dataset.act==='hist'&&c){hId=id;$('#mHT').textContent='היסטוריה · '+c.client;showH('cloud');open('#mH')}
+});
+$('#addBtn').addEventListener('click',()=>openPc(null));
+$('#expBtn').addEventListener('click',()=>{$('#expErr').textContent='';$('#impTxt').value='';open('#mExp')});
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+$('#q').addEventListener('input',e=>{query=e.target.value;render()});
+
+/* ---------- login / setup ---------- */
+const LS='backupTrackerAuth';
+const store={get(){try{return JSON.parse(localStorage.getItem(LS)||sessionStorage.getItem(LS)||'null')}catch(e){return null}},
+  set(v,keep){try{(keep?localStorage:sessionStorage).setItem(LS,JSON.stringify(v))}catch(e){}},
+  clear(){try{localStorage.removeItem(LS);sessionStorage.removeItem(LS)}catch(e){}}};
+const show=id=>['login','setup','app'].forEach(x=>$('#'+x).hidden=x!==id);
+
+async function enter(g){
+  G=g;show('app');$('#headline').textContent='טוען…';
+  try{await load()}catch(e){$('#note').textContent='לא הצלחתי לטעון את הנתונים מ-GitHub. ייתכן שהטוקן פג תוקף: צא והגדר טוקן חדש דרך #setup.';}
+  setInterval(()=>{if(!busy&&!document.querySelector('.modal.open'))load().catch(()=>{})},120000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy&&!document.querySelector('.modal.open'))load().catch(()=>{})});
+}
+let cfg=null;
+$('#fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();$('#loginErr').textContent='';$('#loginBtn').disabled=true;
+  try{
+    const token=await unseal(cfg.box,$('#pw').value);
+    const g={owner:cfg.owner,repo:cfg.repo,token};store.set(g,$('#remember').checked);enter(g);
+  }catch(err){$('#loginErr').textContent='סיסמה שגויה'}
+  finally{$('#loginBtn').disabled=false}
+});
+$('#fSetup').addEventListener('submit',async e=>{
+  e.preventDefault();$('#suErr').textContent='';$('#suBtn').disabled=true;
+  const g={owner:$('#suOwner').value.trim(),repo:$('#suRepo').value.trim(),token:$('#suToken').value.trim()},pw=$('#suPw').value;
+  try{
+    if(pw.length<8)throw new Error('הסיסמה קצרה מדי (לפחות 8 תווים)');
+    G=g;
+    const r=await gh('');if(!r.ok)throw new Error('הטוקן או שם המאגר לא נכונים');
+    const j=await r.json();if(!j.permissions||!j.permissions.push)throw new Error('לטוקן אין הרשאת כתיבה (Contents: Read and write)');
+    const c=await readFile('config.json');
+    await writeFile('config.json',JSON.stringify({owner:g.owner,repo:g.repo,box:await seal(g.token,pw)},null,1),c.sha,'הגדרת סיסמה');
+    const d=await readFile('data.json');
+    if(!d.sha)await writeFile('data.json',JSON.stringify({version:1,computers:[]}),null,'קובץ נתונים');
+    store.set(g,true);location.hash='';enter(g);
+  }catch(err){$('#suErr').textContent=err.message.startsWith('read')||err.message.startsWith('write')?'שגיאה מול GitHub ('+err.message+')':err.message}
+  finally{$('#suBtn').disabled=false}
+});
+$('#logout').addEventListener('click',()=>{store.clear();location.reload()});
+
+(async()=>{
+  const saved=store.get();
+  if(location.hash==='#setup'){const g=guess();$('#suOwner').value=saved?.owner||g.owner;$('#suRepo').value=saved?.repo||g.repo;show('setup');return}
+  if(saved&&saved.token){enter(saved);return}
+  try{const r=await fetch('config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const c=await r.json();if(c.box){cfg=c;show('login');$('#pw').focus();return}}}catch(e){}
+  const g=guess();$('#suOwner').value=g.owner;$('#suRepo').value=g.repo;show('setup');
+})();
+}
+</script>
+</body>
+</html>
