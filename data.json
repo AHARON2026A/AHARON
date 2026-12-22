@@ -1,1 +1,18 @@
-{"version":1,"computers":[]}
+{
+ "version": 1,
+ "updated": "2026-12-22T08:03:40.397Z",
+ "computers": [
+  {
+   "id": "mxyf36y5zv68nc",
+   "client": "גרוס",
+   "name": "ראשי",
+   "cloudDays": 1,
+   "localDays": 60,
+   "memo": "",
+   "cloud": {},
+   "local": {},
+   "log": [],
+   "created": "2026-12-22"
+  }
+ ]
+}
