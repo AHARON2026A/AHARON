@@ -448,7 +448,7 @@ $('#logout').addEventListener('click',()=>{store.clear();location.reload()});
   const saved=store.get();
   if(location.hash==='#setup'){const g=guess();$('#suOwner').value=saved?.owner||g.owner;$('#suRepo').value=saved?.repo||g.repo;show('setup');return}
   if(saved&&saved.token){enter(saved);return}
-  try{const r=await fetch('config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const c=await r.json();if(c.box){cfg=c;show('login');$('#pw').focus();return}}}catch(e){}
+  try{const r=await fetch('../config.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const c=await r.json();if(c.box){cfg=c;show('login');$('#pw').focus();return}}}catch(e){}
   const g=guess();$('#suOwner').value=g.owner;$('#suRepo').value=g.repo;show('setup');
 })();
 }
